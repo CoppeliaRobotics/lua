@@ -29,7 +29,7 @@ end
 
 function setConfig(cfg)
     for i, joint in ipairs(getJoints()) do
-        joint.position = cfg[i]
+        joint.joint.position = cfg[i]
     end
 end
 
