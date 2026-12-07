@@ -52,7 +52,7 @@ pythonThreadActive = false -- true while Lua is executing Python's sysCall_threa
 --     luaExec initTimeout = 60
 -- or by setting the global before the wrapper is required; adjust the fallback
 -- here if needed.
-initTimeout = initTimeout or 10
+initTimeout = initTimeout or 20
 
 -- CoppeliaSim routes custom function calls (sim.callFunction, script
 -- callbacks, UI callbacks, ...) through the global sysCall_ext when it exists;

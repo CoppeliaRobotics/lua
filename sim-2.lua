@@ -105,7 +105,7 @@ function locals.removeObjects(target, methodName, objects, options)
 end
 
 function locals.callFunction(target, methodName, func, ...)
-    if _G[func] then
+    if _G[func] and sim.Object:toobject(target) == sim.self then
         return _G[func](...)
     else
         return callMethod(target, methodName, func, ...)
