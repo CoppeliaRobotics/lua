@@ -146,7 +146,7 @@ function import(moduleName, ...)
 
     if #names == 0 then
         if not opts.keepVersionSuffix then
-            moduleName = moduleName:gsub('[-%d]+$', '')
+            moduleName = moduleName:gsub('-%d+$', '')
         end
         local var = require 'var'
         local modG = var.getvar(moduleName)
