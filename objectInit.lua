@@ -70,7 +70,10 @@ function objInit.collection(methodName)
         opts = 1
     end
     local retVal = sim.Object(sim1.createCollectionEx(opts))
-    retVal:setProperties(objInit.p)
+    local ok, err = pcall(retVal.setProperties, retVal, objInit.p)
+    if not ok then
+        sim.app:logWarn(tostring(err))
+    end
     return retVal
 end
 
@@ -88,7 +91,10 @@ end]]},
     local lang = objInit.extractValueOrDefault('language')
     assert(scriptType == sim.scriptType.addon, 'invalid script type.')
     local retVal = sim.Object(sim1.createNakedScript(scriptType, code, lang))
-    retVal:setProperties(objInit.p)
+    local ok, err = pcall(retVal.setProperties, retVal, objInit.p)
+    if not ok then
+        sim.app:logWarn(tostring(err))
+    end
     return retVal
 end
 
@@ -127,7 +133,10 @@ function objInit.drawingObject(methodName)
     local cnt = objInit.extractValueOrDefault('itemCnt')
     local col = objInit.extractValueOrDefault('color')
     local retVal = sim.Object(sim1.createDrawingObject(itemType, size, duplicateTol, parentObject, cnt, col:data()))
-    retVal:setProperties(objInit.p)
+    local ok, err = pcall(retVal.setProperties, retVal, objInit.p)
+    if not ok then
+        sim.app:logWarn(tostring(err))
+    end
     return retVal
 end
 
@@ -206,7 +215,10 @@ function objInit.marker(methodName)
     end
     objInit.p.mesh = nil
     local retVal = sim.Object(sim1.createMarker(itemType, col:data(), size:data(), cnt, options, duplicateTol, vertices, indices, normals))
-    retVal:setProperties(objInit.p)
+    local ok, err = pcall(retVal.setProperties, retVal, objInit.p)
+    if not ok then
+        sim.app:logWarn(tostring(err))
+    end
     return retVal
 end
 
@@ -215,7 +227,10 @@ function objInit.dummy(methodName)
         {name = 'size', type = 'float', default = 0.01},
     }, objInit.p)
     local retVal = sim.Object(sim1.createDummy(objInit.extractValueOrDefault('size')))
-    retVal:setProperties(objInit.p)
+    local ok, err = pcall(retVal.setProperties, retVal, objInit.p)
+    if not ok then
+        sim.app:logWarn(tostring(err))
+    end
     return retVal
 end
 
@@ -224,7 +239,10 @@ function objInit.customSceneObject(methodName)
         {name = 'size', type = 'float', default = 0.04},
     }, objInit.p)
     local retVal = sim.Object(callMethod(sim.scene, 'createCustomSceneObject'))
-    retVal:setProperties(objInit.p)
+    local ok, err = pcall(retVal.setProperties, retVal, objInit.p)
+    if not ok then
+        sim.app:logWarn(tostring(err))
+    end
     return retVal
 end
 
@@ -249,7 +267,10 @@ function objInit.forceSensor(methodName)
     floatParams[2] = objInit.extractValueOrDefault('dynamics.forceThreshold')
     floatParams[3] = objInit.extractValueOrDefault('dynamics.torqueThreshold')
     local retVal = sim.Object(sim1.createForceSensor(options, intParams, floatParams))
-    retVal:setProperties(objInit.p)
+    local ok, err = pcall(retVal.setProperties, retVal, objInit.p)
+    if not ok then
+        sim.app:logWarn(tostring(err))
+    end
     return retVal
 end
 
@@ -282,7 +303,10 @@ function objInit.joint(methodName)
     if dynCtrlMode then
         retVal.dynamics.ctrlMode = dynCtrlMode
     end
-    retVal:setProperties(objInit.p)
+    local ok, err = pcall(retVal.setProperties, retVal, objInit.p)
+    if not ok then
+        sim.app:logWarn(tostring(err))
+    end
     return retVal
 end
 
@@ -297,7 +321,10 @@ function objInit.ocTree(methodName)
     local options = 0
         + v(1, objInit.extractValueOrDefault('showPoints'))
     local retVal = sim.Object(sim1.createOctree(voxelSize, options, pointSize))
-    retVal:setProperties(objInit.p)
+    local ok, err = pcall(retVal.setProperties, retVal, objInit.p)
+    if not ok then
+        sim.app:logWarn(tostring(err))
+    end
     return retVal
 end
 
@@ -425,7 +452,10 @@ function objInit.scriptObject(methodName)
         + v(1, objInit.extractValueOrDefault('scriptDisabled'))
     local lang = objInit.extractValueOrDefault('language')
     local retVal = sim.Object(sim1.createScript(scriptType, scriptText, options, lang))
-    retVal:setProperties(objInit.p)
+    local ok, err = pcall(retVal.setProperties, retVal, objInit.p)
+    if not ok then
+        sim.app:logWarn(tostring(err))
+    end
     return retVal
 end
 
@@ -440,7 +470,10 @@ function objInit.pointCloud(methodName)
     local options = 0
     local pointSize = objInit.extractValueOrDefault('pointSize')
     local retVal = sim.Object(sim1.createPointCloud(maxVoxelSize, maxPtCntPerVoxel, options, pointSize))
-    retVal:setProperties(objInit.p)
+    local ok, err = pcall(retVal.setProperties, retVal, objInit.p)
+    if not ok then
+        sim.app:logWarn(tostring(err))
+    end
     return retVal
 end
 
@@ -510,7 +543,10 @@ function objInit.proximitySensor(methodName)
     end
     floatParams[13] = objInit.extractValueOrDefault('pointSize')
     local retVal = sim.Object(sim1.createProximitySensor(sensorType, 16, options, intParams, floatParams))
-    retVal:setProperties(objInit.p)
+    local ok, err = pcall(retVal.setProperties, retVal, objInit.p)
+    if not ok then
+        sim.app:logWarn(tostring(err))
+    end
     return retVal
 end
 
@@ -565,7 +601,10 @@ function objInit.visionSensor(methodName)
         floatParams[9] = bgCol[3]
     end
     local retVal = sim.Object(sim1.createVisionSensor(options, intParams, floatParams))
-    retVal:setProperties(objInit.p)
+    local ok, err = pcall(retVal.setProperties, retVal, objInit.p)
+    if not ok then
+        sim.app:logWarn(tostring(err))
+    end
     return retVal
 end
 
@@ -574,14 +613,20 @@ function objInit.camera(methodName)
     objInit.p.clippingPlanes = nil
     objInit.p.viewAngle = nil
     objInit.p.viewSize = nil
-    retVal:setProperties(objInit.p)
+    local ok, err = pcall(retVal.setProperties, retVal, objInit.p)
+    if not ok then
+        sim.app:logWarn(tostring(err))
+    end
     return retVal
 end
 
 function objInit.light(methodName)
     local retVal = callMethod(sim.scene, 'createLight', objInit.p)
     objInit.p['light.type'] = nil
-    retVal:setProperties(objInit.p)
+    local ok, err = pcall(retVal.setProperties, retVal, objInit.p)
+    if not ok then
+        sim.app:logWarn(tostring(err))
+    end
     return retVal
 end
 
@@ -589,7 +634,10 @@ function objInit.graph(methodName)
     local retVal = callMethod(sim.scene, 'createGraph', objInit.p)
     objInit.p.backgroundColor = nil
     objInit.p.foregroundColor = nil
-    retVal:setProperties(objInit.p)
+    local ok, err = pcall(retVal.setProperties, retVal, objInit.p)
+    if not ok then
+        sim.app:logWarn(tostring(err))
+    end
     return retVal
 end
 
@@ -883,7 +931,10 @@ function objInit.shape(methodName)
     retVal.applyColor.diffuse = diffuse
     retVal.applyColor.specular = specular
     retVal.applyColor.emission = emission
-    retVal:setProperties(objInit.p)
+    local ok, err = pcall(retVal.setProperties, retVal, objInit.p)
+    if not ok then
+        sim.app:logWarn(tostring(err))
+    end
     return retVal
 end
 
