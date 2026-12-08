@@ -27,13 +27,21 @@ function getTargetConfig()
     return map(function(joint) return joint.targetPosition end, getJoints())
 end
 
+function checkConfig(cfg)
+    assert(type(cfg) == 'table', 'config must be a table')
+    local joints = getJoints()
+    assert(#cfg == #joints, 'config must be a table of ' .. #joints .. ' elements')
+end
+
 function setConfig(cfg)
+    checkConfig(cfg)
     for i, joint in ipairs(getJoints()) do
         joint.joint.position = cfg[i]
     end
 end
 
 function setTargetConfig(cfg)
+    checkConfig(cfg)
     for i, joint in ipairs(getJoints()) do
         joint.targetPosition = cfg[i]
     end
