@@ -2,6 +2,8 @@ sim = require 'sim-1'
 local m = require 'matrix-2'
 local Matrix = m.Matrix
 local Vector = m.Vector
+local Vector3 = m.Vector3
+local Matrix4x4 = m.Matrix4x4
 
 function sysCall_init()
     _S.path.init()

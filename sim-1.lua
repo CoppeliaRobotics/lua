@@ -269,7 +269,7 @@ end
 import('checkargs')
 require('motion-1').extend(sim)
 require('deprecated.old').extend(sim)
-require('sim-deprecated').extend(sim)
+-- require('sim-deprecated').extend(sim) commented to avoid too many deprecation messages with sim-1 (as sim-1 is itself deprecated and not further developed)
 -- require('deprecated.utils') no! Breaks many things
 
 sim.stopSimulation = wrap(sim.stopSimulation, function(origFunc)

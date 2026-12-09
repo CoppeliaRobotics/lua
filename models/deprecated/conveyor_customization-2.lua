@@ -4,6 +4,9 @@ path = require('models.deprecated.path_customization')
 local m = require 'matrix-2'
 local Matrix = m.Matrix
 local Vector = m.Vector
+local Matrix4x4 = m.Matrix4x4
+local Matrix3x3 = m.Matrix3x3
+local Vector3 = m.Vector3
 
 _S.conveyor = {}
 
