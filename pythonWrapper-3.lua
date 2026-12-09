@@ -340,6 +340,9 @@ function __pythonWrapper_init()
         userCode = __userCode__ or '',
     }
     local pyInterp = interpreterExecutable
+    if pyInterp == nil then
+        pyInterp = pythonExecutable -- backw. compatibility
+    end
     if (pyInterp == nil) and sim.app.namedParam.settings.defaultInterpreters then
         pyInterp = sim.app.namedParam.settings.defaultInterpreters.python
     end

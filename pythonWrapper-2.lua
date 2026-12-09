@@ -987,6 +987,9 @@ function initPython(prog)
     if pythonExecutable then
         pyth = pythonExecutable
     end
+    if interpreterExecutable then
+        pyth = interpreterExecutable -- forward compatibility
+    end
     if #pyth > 0 then
         subprocess, controlPort = startPythonClientSubprocess(pyth)
         if controlPort then
