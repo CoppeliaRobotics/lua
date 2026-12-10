@@ -1,9 +1,18 @@
-sim = require 'sim-1'
-local m = require 'matrix-2'
-local Matrix = m.Matrix
-local Vector = m.Vector
-local Vector3 = m.Vector3
-local Matrix4x4 = m.Matrix4x4
+-- XXX: old Path models required this, and also used Matrix without
+--      explicit require; because the number of autoloadable modules
+--      was restricted since V4.11, we need to explicitly require 'sim'
+--      the side effect is that this module is not a "pure" module anymore
+--      (because of global variable writes).
+sim = require 'sim'
+
+-- XXX: we need to warn the user, because of the above problem:
+sim.addLog(sim.verbosity_warnings | sim.verbosity_once,
+    'Lua module "path_customization" is deprecated; '..
+    'if you are writing new scenes, use "path_customization-2" or later')
+
+-- XXX: require 'matrix' is optional, but with this we get less warnings:
+require 'matrix'
+
 
 function sysCall_init()
     _S.path.init()
