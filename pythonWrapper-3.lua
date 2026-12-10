@@ -281,7 +281,10 @@ function __pythonWrapper_init()
         local res = {}
         for i = 1, n do res[i] = encodeModuleValue(select(i, ...)) end
         res.n = n
-        return res
+        -- Use array (with its __tocbor metamethod) instead of a plain table:
+        -- a plain {[1]=..., n=...} is CBOR-encoded as a map, so Python would
+        -- receive a _Table instead of a real function result/object proxy.
+        return require('array')(res)
     end
 
     local function resolveModulePath(moduleName, path)
