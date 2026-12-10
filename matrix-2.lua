@@ -1013,7 +1013,7 @@ function Matrix:print(name, opts)
 end
 
 function Matrix:svd(computeThinU, computeThinV, b)
-    simEigen = require('simEigen')
+    local simEigen = loadPlugin('simEigen')
     if computeThinU == nil then computeThinU = true end
     if computeThinV == nil then computeThinV = true end
     local m = self:totable{}
@@ -1027,7 +1027,7 @@ function Matrix:svd(computeThinU, computeThinV, b)
 end
 
 function Matrix:pinv(b, damping)
-    simEigen = require('simEigen')
+    local simEigen = loadPlugin('simEigen')
     local m = self:totable{}
     if b ~= nil and getmetatable(b) == Matrix then b = b:totable{} end
     damping = damping or 0
