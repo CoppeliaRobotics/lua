@@ -771,6 +771,44 @@ function locals.setEnumProperty(target, methodName, ...)
     end
 end
 
+function locals.getGroupProperty(target, methodName, ...)
+    local pname, options = checkargs.checkargsEx({nilGetsDefault=true}, {
+        {type = 'string'},
+        {type = 'table', default = {}},
+    }, ...)
+    local ptype, pflags, metaInfo = callMethod(target, 'getPropertyInfo', pname)
+    assert(ptype == sim.propertyType.group, 'not a "group" property')
+    local ret = {}
+    local i = 0
+    local prefix = pname .. '.'
+    while true do
+        local pnameFull = callMethod(target, 'getPropertyName', i, {prefix = prefix})
+        if pnameFull == nil then break end
+        local pname = string.stripprefix(pnameFull, prefix)
+        pname = pname:gsub('%..*', '') -- strip everything after first dot
+        if not ret[pname] then
+            local ptype, pflags, metaInfo = callMethod(target, 'getPropertyInfo', prefix .. pname)
+            local readable = pflags & 2 == 0
+            if readable then
+                ret[pname] = sim.callMethod(target, 'getProperty', prefix .. pname, {type = ptype})
+            end
+        end
+        i = i + 1
+    end
+    return ret
+end
+
+function locals.setGroupProperty(target, methodName, ...)
+    local pname, pvalue, options = checkargs.checkargsEx({nilGetsDefault=true}, {
+        {type = 'string'},
+        {type = 'table'},
+        {type = 'table', default = {}},
+    }, ...)
+    for k, v in pairs(pvalue) do
+        sim.callMethod(target, 'setProperty', pname .. '.' .. k, v)
+    end
+end
+
 function __2.sysCallEx_init()
     -- Hook function, registered further down
     if sysCall_selChange then
