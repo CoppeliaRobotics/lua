@@ -201,21 +201,21 @@ sim.propertyInfoFlags.largeData
 sim.propertyInfoFlags.retMethodsOnly
 
 sim.propertyType
-sim.propertyType.boolean
-sim.propertyType.int32
-sim.propertyType.real
+sim.propertyType.bool
+sim.propertyType.int
+sim.propertyType.float
 sim.propertyType.string
 sim.propertyType.buffer
 sim.propertyType.vector3
 sim.propertyType.quaternion
 sim.propertyType.pose
 sim.propertyType.color3
-sim.propertyType.realArray
+sim.propertyType.floatArray
 sim.propertyType.table
-sim.propertyType.int32Array
-sim.propertyType.int32Array2
-sim.propertyType.int64Array
-sim.propertyType.int64
+sim.propertyType.intArray
+sim.propertyType.intArray2
+sim.propertyType.longArray
+sim.propertyType.long
 sim.propertyType.null
 sim.propertyType.matrix
 sim.propertyType.array
@@ -224,7 +224,7 @@ sim.propertyType.handle
 sim.propertyType.handleArray
 sim.propertyType.stringArray
 sim.propertyType.group
-sim.propertyType.enumeration
+sim.propertyType.enum
 sim.propertyType.color
 sim.propertyType.method
 
