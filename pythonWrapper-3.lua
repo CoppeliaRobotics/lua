@@ -387,21 +387,34 @@ function __pythonWrapper_init()
         if cbName == nil then
             cbName = sysCall
         end
+        if not rapi._callables[cbName] then
+            return
+        end
+        -- CoppeliaSim only looks at the return value of the actual system
+        -- callback function; function hook return values are discarded. If
+        -- there is no Lua implementation of this sysCall, expose the Python
+        -- callback as the actual global callback so that e.g.
+        -- {cmd='cleanup'} reaches the engine.
+        if _G[sysCall] == nil then
+            _G[sysCall] = function(...)
+                return rapi:call(nil, cbName, ...)
+            end
+            return
+        end
+        -- A Lua implementation exists: preserve it, and call Python from a
+        -- function hook (its return value is then necessarily ignored).
         _G[funcName] = function(...)
-            if not rapi._callables[cbName] then return end
             return rapi:call(nil, cbName, ...)
         end
-        if rapi._callables[cbName] then
-            local opts = {when = when}
-            if opts.when == nil then
-                if sysCall == 'sysCall_cleanup' then
-                    opts.when = 'before'
-                else
-                    opts.when = 'after'
-                end
+        local opts = {when = when}
+        if opts.when == nil then
+            if sysCall == 'sysCall_cleanup' then
+                opts.when = 'before'
+            else
+                opts.when = 'after'
             end
-            sim.self:registerFunctionHook(sysCall, funcName, opts)
         end
+        sim.self:registerFunctionHook(sysCall, funcName, opts)
     end
 
     -- setup sysCalls:
