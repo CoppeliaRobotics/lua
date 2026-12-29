@@ -123,6 +123,18 @@ function ObjectArray:isobjectarray(o)
     return ObjectArray.isInstanceOf(o, ObjectArray)
 end
 
+function ObjectArray:toobjectarray(o)
+    assert(self == ObjectArray, 'class method')
+    if ObjectArray:isobjectarray(o) then return o end
+    local handles = {}
+    if table.isarray(o) then
+        for i, v in ipairs(o) do
+            table.insert(handles, sim.Object:tohandle(v))
+        end
+    end
+    return sim.ObjectArray(handles)
+end
+
 function ObjectArray:totable()
     local ret = {}
     for i = 1, #self do
