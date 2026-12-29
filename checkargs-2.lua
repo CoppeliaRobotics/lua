@@ -154,10 +154,24 @@ end
 
 function checkargs.checkarg.handle(v, t)
     local sim = require 'sim-2'
-    if not (math.type(v) == 'integer' and v >= 0) and not sim.Object:isobject(v) then
-        error('must be a handle', 0)
+    local ret
+    if not pcall(function()
+        ret = sim.Object:toobject(v)
+    end) then
+        error('must be a handle or sim.Object', 0)
     end
-    return sim.Object:toobject(v)
+    return ret
+end
+
+function checkargs.checkarg.handlearray(v, t)
+    local sim = require 'sim-2'
+    local ret
+    if not pcall(function()
+        ret = sim.ObjectArray:toobjectarray(v)
+    end) then
+        error('must be a handle[] or sim.ObjectArray', 0)
+    end
+    return ret
 end
 
 function checkargs.checkarg.matrix(v, t)
@@ -214,6 +228,39 @@ function checkargs.checkarg.enum(v, t)
         error('invalid type')
     end
     return v
+end
+
+function checkargs.getvalidator(typeName)
+    if type(typeName) == 'string' then
+        local f = checkargs.checkarg[typeName]
+        if f then
+            return f
+        elseif typeName:endswith ']' then
+            -- if typeName is e.g. int[0..1], forward to checkarg.table with approprate options:
+            local itemType, arg = typeName:match(""
+                .. "^([^%[]+)" -- one or more chars that are not '['
+                .. "%["        -- literal '['
+                .. "([^%]]*)"  -- zero or more chars that are not ']'
+                .. "%]$"       -- literal ']' at end of string
+            )
+            if itemType then
+                if arg == '' then arg = nil end
+                -- first, try an explicit array valdator, e.g. 'intarray':
+                f = checkargs.checkarg[itemType .. 'array']
+                if f then
+                    return function(v, t)
+                        return f(v, table.update({size = arg}, t))
+                    end
+                else
+                    -- otherwise rely on the 'table' validator:
+                    return function(v, t)
+                        return checkargs.checkarg.table(v, table.update({item_type = itemType, size = arg}, t))
+                    end
+                end
+            end
+        end
+    end
+    return nil
 end
 
 function checkargs.getdefault(t)
@@ -274,9 +321,9 @@ function checkargs.checkargsEx(opts, types, ...)
             if t.type == nil then
                 error(t.type ~= nil, 'type missing, and could not infer type', errorLevel)
             end
-            local checkFunc = checkargs.checkarg[t.type]
-            if checkFunc == nil then
-                error(string.format('function checkargs.checkarg.%s does not exist', t.type), errorLevel)
+            local checkFunc = checkargs.getvalidator(t.type)
+            if not checkFunc then
+                error(string.format('validator for type "%s" does not exist', t.type), errorLevel)
             end
             local ok, err = pcall(checkFunc, arg[i], t)
             if ok then
@@ -350,9 +397,9 @@ function checkargs.checkfields(funcInfo, schema, args, strict)
             error(string.format("error in '%s': schema definition for '%s' missing type.", funcName, field.name), 2)
         end
 
-        local checkFunc = checkargs.checkarg[typeName]
+        local checkFunc = checkargs.getvalidator(typeName)
         if not checkFunc then
-            error(string.format("error in '%s': unknown type validator '%s' for argument '%s'.", funcName, typeName, field.name), 2)
+            error(string.format("error in '%s': validator for type '%s' (argument '%s') does not exist.", funcName, typeName, field.name), 2)
         end
 
         -- Call the validator.
