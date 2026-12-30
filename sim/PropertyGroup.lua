@@ -87,27 +87,20 @@ function PropertyGroup:__pairs(opts)
     local prefix = self.__opts.prefix or ''
     if prefix ~= '' then prefix = prefix .. '.' end
     local props = {}
-    local i = 0
-    while true do
-        local pnameFull = object:_callMethod('getPropertyName', i, {prefix = prefix})
-        if pnameFull == nil then break end
-        local pname = string.stripprefix(pnameFull, prefix)
-        pname = pname:gsub('%..*', '') -- strip everything after first dot
-        if not props[pname] then
-            local ptype, pflags, metaInfo = object:_callMethod('getPropertyInfo', prefix .. pname)
-            local readable = pflags & 2 == 0
-            if ptype == sim.propertytype_group then
-                props[pname] = PropertyGroup(object, {prefix = prefix .. pname})
-            elseif readable then
-                props[pname] = object:_callMethod('getProperty', prefix .. pname, {type = ptype})
-                if opts.dump and ptype == sim.propertytype_enum then
-                    props[pname] = setmetatable({}, {__tostring = function(self)
-                        return string.format('%d (%s)', object:getIntProperty(pnameFull), object:getStringProperty(pnameFull))
-                    end})
-                end
+    local pnames = object:_callMethod('getPropertyNames', {prefix = prefix})
+    for _, pname in ipairs(pnames) do
+        local ptype, pflags, metaInfo = object:_callMethod('getPropertyInfo', prefix .. pname)
+        local readable = pflags & 2 == 0
+        if ptype == sim.propertytype_group then
+            props[pname] = PropertyGroup(object, {prefix = prefix .. pname})
+        elseif readable then
+            props[pname] = object:_callMethod('getProperty', prefix .. pname, {type = ptype})
+            if opts.dump and ptype == sim.propertytype_enum then
+                props[pname] = setmetatable({}, {__tostring = function(self)
+                    return string.format('%d (%s)', object:getIntProperty(prefix .. pname), object:getStringProperty(prefix .. pname))
+                end})
             end
         end
-        i = i + 1
     end
     local function stateless_iter(self, k)
         local v
