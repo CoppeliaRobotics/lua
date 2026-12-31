@@ -1,6 +1,5 @@
-local sim = require'sim-2'
-local Path = require'Path'
-local simEigen = require'simEigen'
+local sim = require 'sim-2'
+
 local pathModel = {}
 
 function pathModel.sysCall_init()
@@ -86,10 +85,10 @@ function pathModel.start()
             pathModel.opt.metric = {1.0, 1.0, 1.0, pathModel.opt.orientationMetric, pathModel.opt.orientationMetric, pathModel.opt.orientationMetric, pathModel.opt.orientationMetric}
             pathModel.opt.orientationMetric = nil
         end
-        pathModel.path = Path(pts, pathModel.opt)
+        pathModel.path = sim.Path(pts, pathModel.opt)
         pathModel.modelRoot.customData.pathInfo = pathModel.path:toBuffer()
     else
-        pathModel.path = Path.fromBuffer(dat)
+        pathModel.path = sim.Path.fromBuffer(dat)
     end
     pathModel.createExtrusionShape()
 
@@ -144,7 +143,7 @@ function pathModel.getCtrlPointMatrix(dummies)
     for i = 1, #dummies do
         poses[i] = dummies[i].pose:data()
     end
-    return simEigen.Matrix(poses).T
+    return sim.Matrix(poses).T
 end
 
 function pathModel.removeExtrusionShape()
@@ -303,8 +302,3 @@ sim.self:registerFunctionHook('sysCall_beforeSimulation', pathModel.sysCall_befo
 sim.self:registerFunctionHook('sysCall_afterSimulation', pathModel.sysCall_afterSimulation, {when = 'before'})
 
 return pathModel
-
-
-
-
-

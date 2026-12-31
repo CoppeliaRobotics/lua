@@ -14,10 +14,10 @@ sim.Pose = require 'simEigen.Pose'
 -- in sim-1 for every script that only uses sim-2. They are loaded on first
 -- access, e.g. sim.MoveToConfig or sim.Path.
 -- They are deliberately not listed in sim.__all: that would force-load them
--- for every 'import 'sim-2.*''; use 'import 'simMotion.*'' or 'import 'Path''
+-- for every 'import 'sim-2.*''; use 'import 'simMotion.*'' or 'import 'sim.Path''
 -- to put them at global scope.
 local lazyModules = {
-    Path = 'Path',
+    Path = 'sim.Path',
     Motion = 'simMotion.Motion',
     MoveToConfig = 'simMotion.MoveToConfig',
     MoveToPose = 'simMotion.MoveToPose',
