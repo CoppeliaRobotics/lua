@@ -292,7 +292,6 @@ function string.renderxml(node, opts, _indent)
     local attrsStr = ""
     for _, attrEntry in ipairs(attrsEntries) do
         local k, v = table.unpack(attrEntry)
-        v = string.escapehtml(tostring(v))
         attrsStr = attrsStr .. string.format(' %s="%s"', k, string.escapehtml(tostring(v)))
     end
 
@@ -881,39 +880,66 @@ function string.unittest()
     end
     assert_eq_s(string.renderxml{tag = 'p', children = {'hello'}}, '<p>hello</p>')
     assert_eq_s(string.renderxml{'br'}, '<br />')
-    assert_eq_s(
-        string.renderxml{
-            tag = 'ui',
+    do
+        -- attribute values (and text) must be escaped exactly once
+        local xml = string.renderxml({
+            tag = 'text-browser',
             attrs = {
+                title = 'a & "b" <c>',
+                style = 'font-family: "Courier New", "Consolas";',
+            },
+        }, {attrsOrder = {'style', 'title'}})
+        assert_eq_s(
+            xml,
+            '<text-browser style="font-family: &quot;Courier New&quot;, &quot;Consolas&quot;;" title="a &amp; &quot;b&quot; &lt;c&gt;" />'
+        )
+        assert_eq_s(
+            string.renderxml{tag = 'p', children = {'a & "b" <c>'}},
+            '<p>a &amp; &quot;b&quot; &lt;c&gt;</p>'
+        )
+    end
+    do
+        -- pin the order so the comparison does not depend on pairs() ordering
+        local opts = {
+            attrsOrder = {
+                'title', 'closeable', 'resizable', 'on-close',
+                'id', 'style', 'read-only'
+            }
+        }
+        assert_eq_s(
+            string.renderxml({
+                tag = 'ui',
+                attrs = {
+                    title = 'thetitle',
+                    closeable = true,
+                    resizable = 4,
+                    ['on-close'] = ':onClose',
+                },
+                children = {
+                    {
+                        tag = 'text-browser',
+                        attrs = {
+                            id = 1,
+                            style = 'color: red;',
+                            ['read-only'] = true,
+                        }
+                    },
+                },
+            }, opts),
+            string.renderxml({
+                'ui',
                 title = 'thetitle',
                 closeable = true,
                 resizable = 4,
-                ['on-close'] = ':onClose',
-            },
-            children = {
+                on_close = ':onClose',
                 {
-                    tag = 'text-browser',
-                    attrs = {
-                        id = 1,
-                        style = 'color: red;',
-                        ['read-only'] = true,
-                    }
+                    'text-browser',
+                    id = 1,
+                    style = 'color: red;',
+                    read_only = true,
                 },
-            },
-        },
-        string.renderxml{
-            'ui',
-            title = 'thetitle',
-            closeable = true,
-            resizable = 4,
-            on_close = ':onClose',
-            {
-                'text-browser',
-                id = 1,
-                style = 'color: red;',
-                read_only = true,
-            },
-        }
-    )
+            }, opts)
+        )
+    end
     print(debug.getinfo(1, 'S').source, 'tests passed')
 end
